@@ -1,6 +1,6 @@
 import styled from "styled-components";
 
-export const Wrapper = styled.div`
+export const StyledDivWrapper = styled.div`
   margin-top: 40px;
   margin-bottom: 40px;
   padding-top: 50px;

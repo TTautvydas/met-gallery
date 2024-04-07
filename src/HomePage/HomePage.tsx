@@ -1,13 +1,26 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { StyledImage } from "../styles/image.style";
+import React, { useState, useEffect } from "react";
+import { StyledImage } from "../StyledApp";
 import axios from "axios";
-import { Wrapper } from "../styles/HomePage.style";
+import { StyledDivWrapper } from "./StyledHomepage";
+
+interface Painting {
+  objectID: number;
+  accessionYear: number;
+  primaryImage: string;
+  artistDisplayName: string;
+  title: string;
+}
 
 const HomePage: React.FC = () => {
-  const [objectList, setObjectList] = useState([]);
+  const [uniqueIdList, setUniqueIdList] = useState<Array<number>>([]);
   const [randomID, setRandomID] = useState<number | null>(null);
-  const [primaryImage, setPrimaryImage] = useState<string | null>(null);
-  const [objectData, setObjectData] = useState<any>(null);
+  const [paintingData, setPaintingData] = useState<Painting>({
+    objectID: 0,
+    accessionYear: 0,
+    primaryImage: "",
+    artistDisplayName: "",
+    title: "",
+  });
 
   // get all object IDs and save it to state
   useEffect(() => {
@@ -16,23 +29,23 @@ const HomePage: React.FC = () => {
         "https://collectionapi.metmuseum.org/public/collection/v1/objects?departmentIds=11"
       )
       .then(({ data }) => {
-        setObjectList(data.objectIDs);
+        setUniqueIdList(data.objectIDs);
       })
       .catch((err) => {
         console.log(err);
       });
-  }, [objectList]);
+  }, [uniqueIdList]);
 
   // out of object IDs list get a random ID and save it to state
   useEffect(() => {
-    if (objectList.length > 0 && randomID === null) {
-      const randomIndex = Math.floor(Math.random() * objectList.length);
-      const randomID = objectList[randomIndex];
+    if (uniqueIdList.length > 0 && randomID === null) {
+      const randomIndex = Math.floor(Math.random() * uniqueIdList.length);
+      const randomID = uniqueIdList[randomIndex];
       setRandomID(randomID);
+      console.log(randomID);
     }
-  }, [objectList, randomID]);
+  }, [uniqueIdList, randomID]);
 
-  //use random id to fetch object data and save it to state
   useEffect(() => {
     if (randomID !== null) {
       axios
@@ -40,27 +53,30 @@ const HomePage: React.FC = () => {
           `https://collectionapi.metmuseum.org/public/collection/v1/objects/${randomID}`
         )
         .then(({ data }) => {
-          setPrimaryImage(data.primaryImage);
-          setObjectData(data);
+          console.log(data);
+
+          setPaintingData(data);
         })
         .catch((err) => {
           console.log(err);
         });
     }
-  }, [randomID]);
+  }, [uniqueIdList, randomID]);
 
   //render object title, name, image
   return (
-    <Wrapper>
-      <h1>ID: {randomID}</h1>
-      {objectData && (
+    <StyledDivWrapper>
+      <h1>ID: {paintingData.objectID}</h1>
+      {paintingData && (
         <>
-          <h2>Title: {objectData.title}</h2>
-          <h3>Artist: {objectData.artistDisplayName}</h3>
+          <h2>Title: {paintingData.title}</h2>
+          <h3>Artist: {paintingData.artistDisplayName}</h3>
         </>
       )}
-      {primaryImage && <StyledImage src={primaryImage} alt="Primary image" />}
-    </Wrapper>
+      {paintingData.primaryImage && (
+        <StyledImage src={paintingData.primaryImage} alt="Primary image" />
+      )}
+    </StyledDivWrapper>
   );
 };
 
