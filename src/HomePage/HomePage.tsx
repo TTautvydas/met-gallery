@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { StyledImage } from "../StyledApp";
 import axios from "axios";
 import { StyledDivWrapper } from "./StyledHomepage";
+import Loader from "../styles/StyledLoader";
 
 interface Painting {
   objectID: number;
@@ -12,8 +13,9 @@ interface Painting {
 }
 
 const HomePage: React.FC = () => {
-  const [uniqueIdList, setUniqueIdList] = useState<Array<number>>([]);
-  const [randomID, setRandomID] = useState<number | null>(null);
+  // const [uniqueIdList, setUniqueIdList] = useState<Array<number>>([]);
+  // const [randomID, setRandomID] = useState<number | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
   const [paintingData, setPaintingData] = useState<Painting>({
     objectID: 0,
     accessionYear: 0,
@@ -22,48 +24,38 @@ const HomePage: React.FC = () => {
     title: "",
   });
 
-  // get all object IDs and save it to state
   useEffect(() => {
-    axios
-      .get(
-        "https://collectionapi.metmuseum.org/public/collection/v1/objects?departmentIds=11"
-      )
-      .then(({ data }) => {
-        setUniqueIdList(data.objectIDs);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }, [uniqueIdList]);
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        //Fetch object IDs
+        const response = await axios.get(
+          "https://collectionapi.metmuseum.org/public/collection/v1/objects?departmentIds=11"
+        );
+        const uniqueIdList = response.data.objectIDs;
 
-  // out of object IDs list get a random ID and save it to state
-  useEffect(() => {
-    if (uniqueIdList.length > 0 && randomID === null) {
-      const randomIndex = Math.floor(Math.random() * uniqueIdList.length);
-      const randomID = uniqueIdList[randomIndex];
-      setRandomID(randomID);
-      console.log(randomID);
-    }
-  }, [uniqueIdList, randomID]);
+        // Select random ID
+        const randomIndex = Math.floor(Math.random() * uniqueIdList.length);
+        const randomID = uniqueIdList[randomIndex];
 
-  useEffect(() => {
-    if (randomID !== null) {
-      axios
-        .get(
+        // Fetch painting data using the random ID:
+        const paintingResponse = await axios.get(
           `https://collectionapi.metmuseum.org/public/collection/v1/objects/${randomID}`
-        )
-        .then(({ data }) => {
-          console.log(data);
+        );
+        setPaintingData(paintingResponse.data);
+        setLoading(false);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
-          setPaintingData(data);
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    }
-  }, [uniqueIdList, randomID]);
+  if (loading) {
+    return <Loader></Loader>;
+  }
 
-  //render object title, name, image
   return (
     <StyledDivWrapper>
       <h1>ID: {paintingData.objectID}</h1>
