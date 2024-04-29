@@ -1,6 +1,6 @@
 import React from "react";
-import { GlobalStyle } from "./StyledApp";
-import HomePage from "./HomePage/HomePage";
+import { GlobalStyle } from "./GlobalStyle";
+import HomePage from "./pages/home/HomePage";
 
 function App() {
   return (

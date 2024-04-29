@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { StyledImage } from "../StyledApp";
 import axios from "axios";
-import { StyledDivWrapper } from "./StyledHomepage";
-import Loader from "../styles/StyledLoader";
+import { StyledDivWrapper, StyledImage } from "./StyledHomepage";
+import Loader from "../../components/Loader";
 
 interface Painting {
   objectID: number;
