@@ -1,13 +1,19 @@
 import styled from "styled-components";
 
-export const StyledDivWrapper = styled.div`
+export const StyledDivWrapper = styled.div.attrs(() => ({ tabIndex: 0 }))`
   margin-top: 40px;
   margin-bottom: 40px;
   padding-top: 50px;
   padding-bottom: 50px;
   background: lightsteelblue;
-  text-align: center;
   font-style: italic;
+
+  h1,
+  h2,
+  h3,
+  img {
+    margin-left: 200px;
+  }
 `;
 
 export const StyledImage = styled.img`

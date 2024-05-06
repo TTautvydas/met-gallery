@@ -52,7 +52,7 @@ const HomePage: React.FC = () => {
   }, []);
 
   if (loading) {
-    return <Loader></Loader>;
+    return <Loader />;
   }
 
   return (
