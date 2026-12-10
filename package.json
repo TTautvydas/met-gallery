@@ -40,5 +40,8 @@
       "last 1 safari version"
     ]
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "websocket-driver": "^0.8.1"
+  }
 }
